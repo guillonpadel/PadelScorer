@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de enlaces Mercado Pago</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f5f7; color: #1a1a1a; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 24px 0 8px; color: #555; }
+  p { font-size: 14px; line-height: 1.4; color: #444; }
+  input { width: 100%; box-sizing: border-box; font-size: 17px; padding: 12px; border: 1px solid #bbb; border-radius: 10px; }
+  a.t, button.t { display: block; width: 100%; box-sizing: border-box; text-align: left; background: #fff; border: 1px solid #d5d8dd;
+    border-radius: 12px; padding: 12px 14px; margin: 8px 0; text-decoration: none; color: inherit; font: inherit; }
+  a.t b, button.t b { display: block; font-size: 15px; }
+  a.t code, button.t code { display: block; font-size: 11px; color: #0a58ca; word-break: break-all; margin-top: 4px; }
+  #msg { font-size: 13px; color: #0a7a2f; min-height: 18px; }
+</style>
+</head>
+<body>
+<h1>Prueba de enlaces Mercado Pago</h1>
+<p>Escribí tu alias, tocá cada botón y anotá el número de los que abren la app en la pantalla de transferir. Volvé a esta página después de cada prueba.</p>
+<input id="alias" placeholder="tu.alias.mp" autocapitalize="none" autocorrect="off" spellcheck="false">
+<div id="msg"></div>
+<div id="list"></div>
+<script>
+// {A} se reemplaza por el alias escrito arriba.
+var groups = [
+  ["Control (para saber si el teléfono abre la app desde un enlace)", [
+    ["Abrir la app en el inicio", "mercadopago://home"],
+    ["Abrir el lector de QR", "mercadopago://instore/scan_qr"]
+  ]],
+  ["Pantalla de transferir, sin alias", [
+    ["money_transfer", "mercadopago://money_transfer"],
+    ["money-out/transfer", "mercadopago://money-out/transfer"],
+    ["mt/send", "mercadopago://mt/send"],
+    ["send_money", "mercadopago://send_money"],
+    ["Web: money-out/transfer", "https://www.mercadopago.com.ar/money-out/transfer"],
+    ["Vista web dentro de la app", "mercadopago://webview/?url=" + encodeURIComponent("https://www.mercadopago.com.ar/money-out/transfer")],
+    ["Android intent", "intent://money-out/transfer#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end"]
+  ]],
+  ["Pantalla de transferir, con alias", [
+    ["money_transfer ?alias", "mercadopago://money_transfer?alias={A}"],
+    ["money-out/transfer ?alias", "mercadopago://money-out/transfer?alias={A}"],
+    ["money-out/transfer ?account", "mercadopago://money-out/transfer?account={A}"],
+    ["money-out/transfer/alias", "mercadopago://money-out/transfer/{A}"],
+    ["Web: money-out/transfer ?alias", "https://www.mercadopago.com.ar/money-out/transfer?alias={A}"],
+    ["Vista web con alias", "mercadopago://webview/?url=" + encodeURIComponent("https://www.mercadopago.com.ar/money-out/transfer?alias=") + "{A}"]
+  ]],
+  ["Link de cobro (oficial, es un cobro y no una transferencia)", [
+    ["link.mercadopago.com.ar/usuario (usa el texto de arriba como usuario)", "https://link.mercadopago.com.ar/{A}"]
+  ]]
+];
+var list = document.getElementById("list"), input = document.getElementById("alias"), msg = document.getElementById("msg");
+function render() {
+  var a = encodeURIComponent(input.value.trim() || "tu.alias.mp"), n = 0, html = "";
+  groups.forEach(function (g) {
+    html += "<h2>" + g[0] + "</h2>";
+    g[1].forEach(function (l) {
+      n++;
+      var url = l[1].replace("{A}", a);
+      html += '<a class="t" href="' + url.replace(/"/g, "&quot;") + '"><b>' + n + ". " + l[0] + "</b><code>" + url.replace(/&/g, "&amp;") + "</code></a>";
+    });
+  });
+  html += '<h2>Alternativa segura</h2><button class="t" id="copy"><b>' + (n + 1) +
+    '. Copiar alias y abrir Mercado Pago</b><code>copia al portapapeles + mercadopago://home</code></button>';
+  list.innerHTML = html;
+  document.getElementById("copy").onclick = function () {
+    var v = input.value.trim();
+    if (!v) { msg.textContent = "Escribí el alias primero."; return; }
+    var go = function () { msg.textContent = "Alias copiado."; location.href = "mercadopago://home"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(go, go); else go();
+  };
+}
+input.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
